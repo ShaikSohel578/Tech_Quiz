@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Quiz Master</title>
+    <style>
+        :root {
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-success-rgb: 33, 128, 141;
+            --color-error-rgb: 192, 21, 47;
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --radius-lg: 12px;
+            --radius-base: 8px;
+            --space-8: 8px;
+            --space-16: 16px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-cream-50: var(--color-charcoal-700);
+                --color-cream-100: var(--color-charcoal-800);
+                --color-slate-900: var(--color-gray-200);
+                --color-teal-500: var(--color-teal-300);
+                --color-teal-600: var(--color-teal-400);
+                --color-red-500: var(--color-red-400);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-cream-50);
+            color: var(--color-slate-900);
+            line-height: 1.6;
+            padding: var(--space-24);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: var(--space-8);
+            color: var(--color-teal-500);
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--color-slate-500);
+            margin-bottom: var(--space-32);
+            font-size: 1.1rem;
+        }
+
+        .start-screen, .quiz-screen, .result-screen {
+            background-color: var(--color-cream-100);
+            padding: var(--space-32);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(var(--color-brown-600-rgb), 0.12);
+        }
+
+        .category-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-16);
+            margin-bottom: var(--space-24);
+        }
+
+        .category-btn {
+            padding: var(--space-24);
+            background-color: var(--color-cream-50);
+            border: 2px solid rgba(var(--color-brown-600-rgb), 0.2);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-slate-900);
+        }
+
+        .category-btn:hover {
+            border-color: var(--color-teal-500);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .category-btn.selected {
+            background-color: var(--color-teal-500);
+            color: var(--color-cream-100);
+            border-color: var(--color-teal-500);
+        }
+
+        .category-icon {
+            font-size: 2rem;
+            margin-bottom: var(--space-8);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: var(--space-16) var(--space-32);
+            background-color: var(--color-teal-500);
+            color: var(--color-cream-100);
+            border: none;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+            width: 100%;
+            margin-top: var(--space-16);
+        }
+
+        .btn:hover {
+            background-color: var(--color-teal-600);
+        }
+
+        .btn:active {
+            background-color: var(--color-teal-700);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(var(--color-brown-600-rgb), 0.2);
+            border-radius: 4px;
+            margin-bottom: var(--space-24);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--color-teal-500);
+            transition: width 0.3s ease;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: var(--color-slate-500);
+            margin-bottom: var(--space-16);
+            font-weight: 500;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: var(--space-24);
+            font-weight: 500;
+            color: var(--color-slate-900);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+        }
+
+        .option {
+            padding: var(--space-16);
+            background-color: var(--color-cream-50);
+            border: 2px solid rgba(var(--color-brown-600-rgb), 0.2);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            border-color: var(--color-teal-500);
+            transform: translateX(4px);
+        }
+
+        .option.selected {
+            background-color: rgba(var(--color-teal-500-rgb), 0.1);
+            border-color: var(--color-teal-500);
+        }
+
+        .option.correct {
+            background-color: rgba(var(--color-success-rgb), 0.15);
+            border-color: var(--color-teal-500);
+        }
+
+        .option.incorrect {
+            background-color: rgba(var(--color-error-rgb), 0.15);
+            border-color: var(--color-red-500);
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .result-score {
+            text-align: center;
+            margin-bottom: var(--space-32);
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(var(--color-teal-500) 0deg, rgba(var(--color-brown-600-rgb), 0.2) 0deg);
+            margin: 0 auto var(--space-24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .score-inner {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background-color: var(--color-cream-100);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--color-teal-500);
+        }
+
+        .score-label {
+            color: var(--color-slate-500);
+            font-size: 0.9rem;
+        }
+
+        .result-message {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: var(--space-8);
+            color: var(--color-slate-900);
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-16);
+            margin-bottom: var(--space-32);
+            text-align: center;
+        }
+
+        .result-stat {
+            padding: var(--space-16);
+            background-color: var(--color-cream-50);
+            border-radius: var(--radius-base);
+        }
+
+        .result-stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-teal-500);
+        }
+
+        .result-stat-label {
+            color: var(--color-slate-500);
+            font-size: 0.9rem;
+            margin-top: var(--space-8);
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: var(--space-16);
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .start-screen, .quiz-screen, .result-screen {
+                padding: var(--space-24);
+            }
+
+            .category-selection {
+                grid-template-columns: 1fr;
+            }
+
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <h1>🚀 Tech Quiz Master</h1>
+            <p class="subtitle">Test your knowledge on various technical concepts</p>
+            
+            <h3 style="margin-bottom: 16px;">Select a Category:</h3>
+            <div class="category-selection">
+                <div class="category-btn" data-category="python">
+                    <div class="category-icon">🐍</div>
+                    <div>Python</div>
+                </div>
+                <div class="category-btn" data-category="javascript">
+                    <div class="category-icon">⚡</div>
+                    <div>JavaScript</div>
+                </div>
+                <div class="category-btn" data-category="databases">
+                    <div class="category-icon">🗄️</div>
+                    <div>Databases</div>
+                </div>
+                <div class="category-btn" data-category="webdev">
+                    <div class="category-icon">🌐</div>
+                    <div>Web Development</div>
+                </div>
+                <div class="category-btn" data-category="algorithms">
+                    <div class="category-icon">🧮</div>
+                    <div>Algorithms</div>
+                </div>
+                <div class="category-btn" data-category="networking">
+                    <div class="category-icon">🌍</div>
+                    <div>Networking</div>
+                </div>
+            </div>
+            
+            <button class="btn" id="startBtn" disabled>Start Quiz</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="quiz-screen hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="question-counter" id="questionCounter">Question 1 of 10</div>
+            
+            <div class="question-text" id="questionText"></div>
+            
+            <div class="options" id="optionsContainer"></div>
+            
+            <button class="btn" id="nextBtn" disabled>Next Question</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="result-screen hidden">
+            <h1>Quiz Complete! 🎉</h1>
+            
+            <div class="result-score">
+                <div class="score-circle" id="scoreCircle">
+                    <div class="score-inner">
+                        <div class="score-number" id="scoreNumber">0%</div>
+                        <div class="score-label">Score</div>
+                    </div>
+                </div>
+                <div class="result-message" id="resultMessage"></div>
+            </div>
+            
+            <div class="result-details">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="correctCount">0</div>
+                    <div class="result-stat-label">Correct</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="incorrectCount">0</div>
+                    <div class="result-stat-label">Incorrect</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="totalQuestions">0</div>
+                    <div class="result-stat-label">Total</div>
+                </div>
+            </div>
+            
+            <button class="btn" id="restartBtn">Take Another Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data organized by category
+        const quizData = {
+            python: [
+                {
+                    question: "What is the correct way to create a function in Python?",
+                    options: ["function myFunc():", "def myFunc():", "create myFunc():", "func myFunc():"],
+                    correct: 1
+                },
+                {
+                    question: "Which of these is NOT a valid Python data type?",
+                    options: ["list", "tuple", "array", "dictionary"],
+                    correct: 2
+                },
+                {
+                    question: "What does 'PEP' stand for in Python?",
+                    options: ["Python Enhancement Proposal", "Python Execution Process", "Python Extension Package", "Python Environment Protocol"],
+                    correct: 0
+                },
+                {
+                    question: "Which keyword is used for exception handling in Python?",
+                    options: ["catch", "except", "error", "handle"],
+                    correct: 1
+                },
+                {
+                    question: "What is the output of: print(2 ** 3)?",
+                    options: ["6", "8", "9", "Error"],
+                    correct: 1
+                },
+                {
+                    question: "Which method is used to add an element to a list?",
+                    options: ["add()", "append()", "insert()", "push()"],
+                    correct: 1
+                },
+                {
+                    question: "What is a lambda function in Python?",
+                    options: ["A named function", "An anonymous function", "A class method", "A built-in function"],
+                    correct: 1
+                },
+                {
+                    question: "Which of these is used to create a virtual environment?",
+                    options: ["venv", "virtualenv", "pipenv", "All of the above"],
+                    correct: 3
+                },
+                {
+                    question: "What does the 'self' keyword represent in a class?",
+                    options: ["The class itself", "The instance of the class", "A static variable", "The parent class"],
+                    correct: 1
+                },
+                {
+                    question: "Which library is commonly used for data manipulation in Python?",
+                    options: ["NumPy", "Pandas", "Matplotlib", "Scikit-learn"],
+                    correct: 1
+                }
+            ],
+            javascript: [
+                {
+                    question: "Which symbol is used for single-line comments in JavaScript?",
+                    options: ["#", "//", "/* */", "--"],
+                    correct: 1
+                },
+                {
+                    question: "What does 'DOM' stand for?",
+                    options: ["Document Object Model", "Data Object Management", "Dynamic Object Method", "Document Orientation Model"],
+                    correct: 0
+                },
+                {
+                    question: "Which method is used to parse a JSON string?",
+                    options: ["JSON.parse()", "JSON.stringify()", "parseJSON()", "toJSON()"],
+                    correct: 0
+                },
+                {
+                    question: "What is the result of: typeof null?",
+                    options: ["'null'", "'object'", "'undefined'", "'number'"],
+                    correct: 1
+                },
+                {
+                    question: "Which keyword is used to declare a constant?",
+                    options: ["var", "let", "const", "constant"],
+                    correct: 2
+                },
+                {
+                    question: "What is a closure in JavaScript?",
+                    options: ["A loop statement", "A function with access to outer scope", "A class method", "An error handler"],
+                    correct: 1
+                },
+                {
+                    question: "Which array method removes the last element?",
+                    options: ["pop()", "shift()", "splice()", "delete()"],
+                    correct: 0
+                },
+                {
+                    question: "What does the '===' operator check?",
+                    options: ["Value only", "Type only", "Value and type", "Reference"],
+                    correct: 2
+                },
+                {
+                    question: "Which method is used to combine arrays?",
+                    options: ["merge()", "concat()", "combine()", "join()"],
+                    correct: 1
+                },
+                {
+                    question: "What is the purpose of 'async/await'?",
+                    options: ["Handle synchronous code", "Handle asynchronous code", "Create loops", "Define classes"],
+                    correct: 1
+                }
+            ],
+            databases: [
+                {
+                    question: "What does SQL stand for?",
+                    options: ["Structured Query Language", "Sequential Query Language", "Standard Query Language", "System Query Language"],
+                    correct: 0
+                },
+                {
+                    question: "Which command is used to retrieve data from a database?",
+                    options: ["GET", "FETCH", "SELECT", "RETRIEVE"],
+                    correct: 2
+                },
+                {
+                    question: "What is a primary key?",
+                    options: ["A unique identifier for a record", "The first column in a table", "A foreign key reference", "An indexed column"],
+                    correct: 0
+                },
+                {
+                    question: "Which type of JOIN returns all records from both tables?",
+                    options: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL OUTER JOIN"],
+                    correct: 3
+                },
+                {
+                    question: "What is normalization in databases?",
+                    options: ["Organizing data to reduce redundancy", "Encrypting data", "Backing up data", "Indexing tables"],
+                    correct: 0
+                },
+                {
+                    question: "Which command is used to modify existing data?",
+                    options: ["MODIFY", "UPDATE", "CHANGE", "ALTER"],
+                    correct: 1
+                },
+                {
+                    question: "What is a NoSQL database?",
+                    options: ["A database without SQL", "A non-relational database", "A database with no structure", "A deprecated database type"],
+                    correct: 1
+                },
+                {
+                    question: "Which is an example of a NoSQL database?",
+                    options: ["MySQL", "PostgreSQL", "MongoDB", "Oracle"],
+                    correct: 2
+                },
+                {
+                    question: "What does ACID stand for in database transactions?",
+                    options: ["Atomicity, Consistency, Isolation, Durability", "Access, Control, Integration, Data", "Automated, Centralized, Integrated, Database", "Authentication, Compliance, Integrity, Distribution"],
+                    correct: 0
+                },
+                {
+                    question: "What is an index in a database?",
+                    options: ["A backup copy", "A data structure for faster queries", "A primary key", "A table relationship"],
+                    correct: 1
+                }
+            ],
+            webdev: [
+                {
+                    question: "What does HTML stand for?",
+                    options: ["Hypertext Markup Language", "Hyperlink Text Markup Language", "High-Level Text Markup Language", "Hyper Transfer Markup Language"],
+                    correct: 0
+                },
+                {
+                    question: "Which CSS property controls text size?",
+                    options: ["text-size", "font-size", "text-style", "font-style"],
+                    correct: 1
+                },
+                {
+                    question: "What is the purpose of the &lt;head&gt; tag?",
+                    options: ["Display content", "Contain metadata", "Create headers", "Define navigation"],
+                    correct: 1
+                },
+                {
+                    question: "Which HTTP method is used to submit form data?",
+                    options: ["GET", "POST", "PUT", "SEND"],
+                    correct: 1
+                },
+                {
+                    question: "What is responsive web design?",
+                    options: ["Fast loading websites", "Websites that adapt to different screen sizes", "Websites with animations", "Server-side rendering"],
+                    correct: 1
+                },
+                {
+                    question: "What is the box model in CSS?",
+                    options: ["A container element", "Content, padding, border, margin", "A layout framework", "A CSS grid system"],
+                    correct: 1
+                },
+                {
+                    question: "Which framework is used for building single-page applications?",
+                    options: ["Flask", "Django", "React", "Express"],
+                    correct: 2
+                },
+                {
+                    question: "What is AJAX?",
+                    options: ["A programming language", "A server technology", "Asynchronous JavaScript and XML", "A database system"],
+                    correct: 2
+                },
+                {
+                    question: "Which tag is used for creating hyperlinks?",
+                    options: ["&lt;link&gt;", "&lt;a&gt;", "&lt;href&gt;", "&lt;url&gt;"],
+                    correct: 1
+                },
+                {
+                    question: "What is the purpose of media queries?",
+                    options: ["Load images", "Apply styles based on device characteristics", "Embed videos", "Create animations"],
+                    correct: 1
+                }
+            ],
+            algorithms: [
+                {
+                    question: "What is the time complexity of binary search?",
+                    options: ["O(n)", "O(log n)", "O(n²)", "O(1)"],
+                    correct: 1
+                },
+                {
+                    question: "Which data structure uses LIFO principle?",
+                    options: ["Queue", "Stack", "Array", "Tree"],
+                    correct: 1
+                },
+                {
+                    question: "What is the best-case time complexity of quicksort?",
+                    options: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
+                    correct: 1
+                },
+                {
+                    question: "Which sorting algorithm is most efficient for small datasets?",
+                    options: ["Merge sort", "Quick sort", "Insertion sort", "Heap sort"],
+                    correct: 2
+                },
+                {
+                    question: "What is a hash collision?",
+                    options: ["Two keys mapping to the same index", "An error in hashing", "A security vulnerability", "A sorting conflict"],
+                    correct: 0
+                },
+                {
+                    question: "Which algorithm finds the shortest path in a graph?",
+                    options: ["BFS", "DFS", "Dijkstra's", "Prim's"],
+                    correct: 2
+                },
+                {
+                    question: "What is dynamic programming?",
+                    options: ["A programming paradigm", "Solving problems by breaking them into overlapping subproblems", "Real-time programming", "Object-oriented programming"],
+                    correct: 1
+                },
+                {
+                    question: "Which data structure is used for breadth-first search?",
+                    options: ["Stack", "Queue", "Heap", "Array"],
+                    correct: 1
+                },
+                {
+                    question: "What is the space complexity of merge sort?",
+                    options: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+                    correct: 2
+                },
+                {
+                    question: "Which algorithm is used for finding minimum spanning tree?",
+                    options: ["Dijkstra's", "Kruskal's", "Binary search", "Quick sort"],
+                    correct: 1
+                }
+            ],
+            networking: [
+                {
+                    question: "What does IP stand for?",
+                    options: ["Internet Protocol", "Internal Process", "Information Packet", "Interface Protocol"],
+                    correct: 0
+                },
+                {
+                    question: "Which port does HTTP use by default?",
+                    options: ["21", "22", "80", "443"],
+                    correct: 2
+                },
+                {
+                    question: "What is DNS used for?",
+                    options: ["Encrypting data", "Translating domain names to IP addresses", "Routing packets", "Managing sessions"],
+                    correct: 1
+                },
+                {
+                    question: "Which protocol is used for secure web browsing?",
+                    options: ["HTTP", "HTTPS", "FTP", "SMTP"],
+                    correct: 1
+                },
+                {
+                    question: "What does TCP stand for?",
+                    options: ["Transfer Control Protocol", "Transmission Control Protocol", "Transport Connection Protocol", "Terminal Control Protocol"],
+                    correct: 1
+                },
+                {
+                    question: "Which layer of the OSI model handles routing?",
+                    options: ["Data Link", "Network", "Transport", "Application"],
+                    correct: 1
+                },
+                {
+                    question: "What is a subnet mask?",
+                    options: ["A security measure", "Divides IP address into network and host portions", "An encryption key", "A routing protocol"],
+                    correct: 1
+                },
+                {
+                    question: "Which protocol is connectionless?",
+                    options: ["TCP", "UDP", "HTTP", "FTP"],
+                    correct: 1
+                },
+                {
+                    question: "What does MAC stand for?",
+                    options: ["Machine Access Code", "Media Access Control", "Multiple Address Configuration", "Master Authentication Code"],
+                    correct: 1
+                },
+                {
+                    question: "What is the purpose of a firewall?",
+                    options: ["Increase speed", "Filter network traffic", "Store data", "Manage bandwidth"],
+                    correct: 1
+                }
+            ]
+        };
+
+        // State management
+        let currentCategory = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let questions = [];
+
+        // DOM elements
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const questionCounter = document.getElementById('questionCounter');
+        const progressFill = document.getElementById('progressFill');
+
+        // Category selection
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                categoryBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                currentCategory = btn.dataset.category;
+                startBtn.disabled = false;
+            });
+        });
+
+        // Start quiz
+        startBtn.addEventListener('click', () => {
+            questions = [...quizData[currentCategory]];
+            currentQuestionIndex = 0;
+            score = 0;
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            showQuestion();
+        });
+
+        // Show question
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            questionText.textContent = question.question;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressFill.style.width = progress + '%';
+
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.addEventListener('click', () => selectAnswer(index));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            selectedAnswer = null;
+            nextBtn.disabled = true;
+        }
+
+        // Select answer
+        function selectAnswer(index) {
+            const options = document.querySelectorAll('.option');
+            
+            // Remove previous selections
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Mark selected answer
+            options[index].classList.add('selected');
+            selectedAnswer = index;
+            nextBtn.disabled = false;
+        }
+
+        // Next question
+        nextBtn.addEventListener('click', () => {
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+
+            // Show correct/incorrect
+            options.forEach((opt, index) => {
+                opt.classList.add('disabled');
+                if (index === question.correct) {
+                    opt.classList.add('correct');
+                }
+                if (index === selectedAnswer && selectedAnswer !== question.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            // Update score
+            if (selectedAnswer === question.correct) {
+                score++;
+            }
+
+            // Move to next question or show results
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1500);
+        });
+
+        // Show results
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const percentage = Math.round((score / questions.length) * 100);
+            const incorrect = questions.length - score;
+
+            document.getElementById('scoreNumber').textContent = percentage + '%';
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('incorrectCount').textContent = incorrect;
+            document.getElementById('totalQuestions').textContent = questions.length;
+
+            // Update circular progress
+            const degrees = (percentage / 100) * 360;
+            document.getElementById('scoreCircle').style.background = 
+                `conic-gradient(var(--color-teal-500) ${degrees}deg, rgba(var(--color-brown-600-rgb), 0.2) ${degrees}deg)`;
+
+            // Result message
+            let message = '';
+            if (percentage >= 90) {
+                message = '🏆 Outstanding! You\'re a master!';
+            } else if (percentage >= 70) {
+                message = '🎉 Great job! Well done!';
+            } else if (percentage >= 50) {
+                message = '👍 Good effort! Keep learning!';
+            } else {
+                message = '📚 Keep practicing! You\'ll get there!';
+            }
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        // Restart quiz
+        restartBtn.addEventListener('click', () => {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            categoryBtns.forEach(b => b.classList.remove('selected'));
+            startBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
